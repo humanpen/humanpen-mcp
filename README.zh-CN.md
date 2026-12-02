@@ -199,7 +199,7 @@ cd humanpen-mcp && npm install && npm run build
 | `fix_citations` | 把文内引用和参考文献列表转成 APA 7、MLA 9、Harvard、Chicago、IEEE、Vancouver、GB/T 7714、AMA、ACS 或 OSCOLA。正文不动。 | 是 |
 | `condense_document` | 把 `.docx` 缩写到目标字数，或只缩写选定段落、各段单独设字数，保留结构和引文。可通过改写句子缩短，也可整句删去低价值句子、其余原文不动。 | 是 |
 | `translate_document` | 在 12 种语言之间翻译 `.docx`/`.pdf`/`.pptx`/`.xlsx`/`.epub`/`.html`/`.txt`，保持排版。 | 是 |
-| `read_detection_report` | 读 Turnitin/iThenticate 的 AI Writing 报告：总体 AI 率与被标出的段落。 | 免费 |
+| `read_detection_report` | 读 Turnitin/iThenticate 的 AI Writing 报告：总体 AI 率、标红总词数，以及各标红段落原文与词数。 | 免费 |
 | `check_job` | 查任务并下载结果。 | 免费 |
 | `list_jobs` | 按时间倒序列出文档任务，附状态和积分。 | 免费 |
 | `cancel_job` | 取消排队中或运行中的任务，退回冻结的积分。 | 免费 |

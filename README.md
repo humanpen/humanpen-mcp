@@ -206,7 +206,7 @@ Any MCP client works: this is a plain stdio server started by
 | `fix_citations` | Convert in-text citations and the reference list to APA 7, MLA 9, Harvard, Chicago, IEEE, Vancouver, GB/T 7714, AMA, ACS or OSCOLA. Body text untouched. | yes |
 | `condense_document` | Shorten a `.docx` to a target word count, or only chosen passages, each to its own budget, keeping structure and citations. Condense by rewriting sentences, or by deleting whole low-value sentences and keeping the rest verbatim. | yes |
 | `translate_document` | Translate `.docx`/`.pdf`/`.pptx`/`.xlsx`/`.epub`/`.html`/`.txt` between 12 languages, keeping layout. | yes |
-| `read_detection_report` | Read a Turnitin or iThenticate AI Writing report: overall AI percentage and the flagged passages. | free |
+| `read_detection_report` | Read a Turnitin or iThenticate AI Writing report: overall AI percentage, flagged word count, and each flagged passage with its word count. | free |
 | `check_job` | Look up a job and download its result. | free |
 | `list_jobs` | List your document jobs, newest first, with their status and credits. | free |
 | `cancel_job` | Cancel a queued or running job; its reserved credits are returned. | free |

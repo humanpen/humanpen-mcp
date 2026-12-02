@@ -62,8 +62,9 @@ export type DetectionReport = {
   filename: string;
   page_count: number;
   segment_count: number;
+  flagged_words: number;
   problem_type_counts: Record<string, number>;
-  segments: Array<{ text: string; page_number: number; problem_types: string[] }>;
+  segments: Array<{ text: string; words: number; page_number: number; problem_types: string[] }>;
 };
 
 /** Where one input file of a research project goes: one signed PUT, or numbered parts of a large one. */

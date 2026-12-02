@@ -196,11 +196,9 @@ const WORD_SEGMENTS = z
 function encodeSegments(
   segments: Array<{ text: string; min_words?: number; max_words?: number }> | undefined,
 ): string | undefined {
-  // The API reads segments as a JSON array of {text, word_min?, word_max?}; map
-  // the tool's names onto those. JSON.stringify drops undefined bounds, so an
-  // unset bound is simply absent.
+  // JSON.stringify drops undefined bounds, so an unset bound is simply absent.
   return segments !== undefined
-    ? JSON.stringify(segments.map((s) => ({ text: s.text, word_min: s.min_words, word_max: s.max_words })))
+    ? JSON.stringify(segments.map((s) => ({ text: s.text, min_words: s.min_words, max_words: s.max_words })))
     : undefined;
 }
 
@@ -242,32 +240,33 @@ server.registerTool(
       output_path: z.string().optional().describe('Where to write the result; defaults to beside the source'),
       wait_seconds: z.number().optional().describe(`How long to wait before returning a job id (default ${DEFAULT_WAIT_SECONDS})`),
       min_words: z.number().int().positive().optional()
-        .describe('Lower word bound for the rewritten document (optional; omit for no limit). Experimental - ' +
+        .describe('Lower word bound for the whole rewritten document (optional; omit for no limit). Experimental - ' +
           'a word limit noticeably weakens AI-rate reduction, so omit unless the user requires a length. ' +
-          'Cannot combine with report_path or segments.'),
+          'Whole-document only: cannot combine with report_path or segments (to bound a report\'s auto-flagged ' +
+          'passages, use segments instead).'),
       max_words: z.number().int().positive().optional()
-        .describe('Upper word bound for the rewritten document (optional; omit for no limit). Same ' +
-          'experimental caveat and exclusivity as min_words.'),
+        .describe('Upper word bound for the whole rewritten document (optional; omit for no limit). Same ' +
+          'experimental caveat and exclusivity as min_words (use segments to cap report-flagged passages).'),
       segments: WORD_SEGMENTS.optional()
-        .describe('Rewrite only these passages (optional), each copied exactly from the document, with its own ' +
-          'min_words/max_words if wanted. Alone they set the scope; with report_path, take them from ' +
-          'read_detection_report. A paragraph is the smallest unit: each passage is widened to its whole ' +
-          'paragraph, and billed as such. Word bounds are experimental, same caveat as min_words. Cannot ' +
-          'combine with the whole-document min_words/max_words.'),
+        .describe('Per-passage scope and/or word bounds ({text, min_words?, max_words?}). Alone they rewrite only ' +
+          'chosen passages; alongside report_path they set per-passage min_words/max_words on the report\'s ' +
+          'auto-flagged passages (first call read_detection_report with include_segments=true to get each flagged ' +
+          'passage\'s exact text and words count; bounds must fall within 0.1x-2x of words). Each passage is ' +
+          'widened to its whole paragraph and billed as such. Experimental; cannot combine with top-level ' +
+          'min_words/max_words.'),
     },
   },
   async ({ document_path, strategy, report_path, instructions, output_path, wait_seconds, min_words, max_words, segments }) => {
     // The whole-document band and the per-passage paths scope the job to different
     // things - the band to the whole document, a report or segments to specific
-    // passages - and the API forbids the mix. It derives a report's passages later,
-    // so it would take the job (and its charge) before mismatching; refuse here.
-    // Per-passage limits ride on segments, which DO combine with a report (the
-    // report's flagged passages are exactly their scope).
+    // passages - and the API forbids the mix. Per-passage limits ride on segments,
+    // which DO combine with a report (read_detection_report gives each passage + words).
     const wholeBand = min_words !== undefined || max_words !== undefined;
     if (wholeBand && report_path !== undefined) {
       return failure(new HumanPenError(
         "min_words/max_words target the whole document and can't combine with report_path, which " +
-          'rewrites only the flagged passages. For per-passage limits use segments instead.',
+          'rewrites only the flagged passages. Call read_detection_report(include_segments=true) and pass ' +
+          'segments alongside report_path for per-passage limits.',
         'INVALID_WORD_BUDGET'));
     }
     if (wholeBand && segments !== undefined) {
@@ -282,8 +281,8 @@ server.registerTool(
       {
         strategy,
         additional_instructions: instructions,
-        word_min: min_words !== undefined ? String(min_words) : undefined,
-        word_max: max_words !== undefined ? String(max_words) : undefined,
+        min_words: min_words !== undefined ? String(min_words) : undefined,
+        max_words: max_words !== undefined ? String(max_words) : undefined,
         segments: encodeSegments(segments),
       },
       { outputPath: output_path, waitSeconds: wait_seconds, reportPath: report_path },
@@ -309,8 +308,9 @@ server.registerTool(
       strategy: z.enum(['balanced', 'aggressive']).optional()
         .describe('Rewriting intensity (default balanced, the recommended choice for a continuation)'),
       segments: WORD_SEGMENTS.optional()
-        .describe('Per-passage word control for the still-flagged passages (optional), same shape and ' +
-          'experimental caveat as humanize_document.segments'),
+        .describe('Per-passage word control for the still-flagged passages (optional): call ' +
+          'read_detection_report(report_path, include_segments=true) first to get each passage\'s text and words; ' +
+          'same experimental caveat as humanize_document.segments'),
       instructions: z.string().optional().describe('Extra requirements for this job'),
       output_path: z.string().optional().describe('Where to write the result; defaults to beside the report'),
       wait_seconds: z.number().optional().describe(`How long to wait before returning a job id (default ${DEFAULT_WAIT_SECONDS})`),
@@ -454,7 +454,8 @@ server.registerTool(
       include_segments: z
         .boolean()
         .optional()
-        .describe('Include the flagged passage texts, which can be long (default false)'),
+        .describe('Include the flagged passages (each with exact text and words count). Set true when inspecting ' +
+          'passages or setting per-passage min_words/max_words on humanize_document / free_rehumanize (default false)'),
     },
   },
   async ({ report_path, type, include_segments }) => {
@@ -470,6 +471,7 @@ server.registerTool(
         ai_percent: report.ai_percent,
         page_count: report.page_count,
         segment_count: report.segment_count,
+        flagged_words: report.flagged_words,
         problem_type_counts: report.problem_type_counts,
         segments: include_segments ? report.segments : undefined,
       });

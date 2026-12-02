@@ -204,7 +204,7 @@ MCP クライアントであれば何でも動きます。これは `npx -y huma
 | `fix_citations` | 文中引用と参考文献一覧を APA 7、MLA 9、Harvard、Chicago、IEEE、Vancouver、GB/T 7714、AMA、ACS、OSCOLA に変換します。本文は変更しません。 | あり |
 | `condense_document` | `.docx` を目標字数まで、または選んだ箇所だけをそれぞれの字数まで短縮します。構成と引用は保持されます。文を書き換えて短くするか、価値の低い文を丸ごと削って残りは原文どおりにするかを選べます。 | あり |
 | `translate_document` | `.docx`/`.pdf`/`.pptx`/`.xlsx`/`.epub`/`.html`/`.txt` を 12 言語間で翻訳し、レイアウトを保ちます。 | あり |
-| `read_detection_report` | Turnitin / iThenticate の AI Writing レポートを読み、全体の AI 率と指摘箇所を返します。 | 無料 |
+| `read_detection_report` | Turnitin / iThenticate の AI Writing レポートを読み、全体の AI 率、指摘箇所の総語数、各指摘箇所の原文と語数を返します。 | 無料 |
 | `check_job` | ジョブを照会し、結果をダウンロードします。 | 無料 |
 | `list_jobs` | ドキュメントジョブを新しい順に、状態とクレジット付きで一覧表示します。 | 無料 |
 | `cancel_job` | 待機中または実行中のジョブをキャンセルします。凍結されたクレジットは返却されます。 | 無料 |
